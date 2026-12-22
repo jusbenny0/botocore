@@ -40,6 +40,19 @@ class TestHierarchicalEventEmitter(unittest.TestCase):
         self.emitter.emit('foo.bar.baz')
         self.assertEqual(len(self.hook_calls), 1)
 
+    def test_unregister_prunes_empty_branches(self):
+        self.emitter.register_first('foo', self.hook)
+        self.emitter.register('foo.bar.baz', self.hook)
+
+        children = self.emitter._handlers._root['children']
+        self.emitter.unregister('foo.bar.baz', self.hook)
+        self.assertEqual(children['foo']['children'], {})
+        self.emitter.emit('foo.bar.baz')
+        self.assertEqual(len(self.hook_calls), 1)
+
+        self.emitter.unregister('foo', self.hook)
+        self.assertEqual(children, {})
+
     def test_catch_all_hook(self):
         self.emitter.register('foo', self.hook)
         self.emitter.register('foo.bar', self.hook)

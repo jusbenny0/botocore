@@ -626,7 +626,9 @@ class _PrefixTrie:
                         node_list.middle.remove(value)
                     elif value in node_list.last:
                         node_list.last.remove(value)
-                if not next_node['children'] and not next_node['values']:
+                if not next_node['children'] and not any(
+                    next_node['values'] or ()
+                ):
                     # Then this is a leaf node with no values so
                     # we can just delete this link from the parent node.
                     # This makes subsequent search faster in the case
